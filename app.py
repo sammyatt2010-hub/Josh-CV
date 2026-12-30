@@ -1861,7 +1861,8 @@ DEFAULT_PROFILE: Dict[str, Any] = {
                  "Patient and supportive, including with younger children\n"
                  "Keen computer technician who picks up new systems quickly\n"
                  "Detailed knowledge of cars, manufacturers and motorsport",
-    "exp_title": "Classroom support, first school",
+    "exp_title": "Classroom support",
+    "exp_place": "St John's First School",
     "exp_when": "Over a few weeks",
     "exp_points": "Helped to coordinate lessons and assisted the teacher in the classroom\n"
                   "Supported children with their maths and English work\n"
@@ -1874,6 +1875,10 @@ DEFAULT_PROFILE: Dict[str, Any] = {
 
 def full_name(p: Dict[str, Any]) -> str:
     return f"{p['first_name']} {p['surname']}".strip()
+
+
+def experience_heading(p: Dict[str, Any]) -> str:
+    return ", ".join(x for x in (p["exp_title"], p.get("exp_place")) if x)
 
 
 def lines(text: str) -> List[str]:
@@ -1995,7 +2000,7 @@ def build_email(b: Dict[str, Any], p: Dict[str, Any], personal: str = "") -> Tup
     paras += [
         f"I'd be happy to start with whatever is most useful to you, such as {pitch['duties']}.",
         "I'm comfortable talking to adults and customers, and I take being on time seriously. I've spent a few weeks "
-        "helping in a first school, where I supported children with maths, English and PE.",
+        f"helping {'at ' + p['exp_place'] if p.get('exp_place') else 'in a first school'}, where I supported children with maths, English and PE.",
         f"I'm free {p['availability']}, and I can get to you {p['travel']}.",
     ]
     if p.get("stage") == "school":
@@ -2126,7 +2131,7 @@ def build_cv(p: Dict[str, Any], sector: str) -> bytes:
     if p["exp_title"]:
         d.heading("Experience")
         d.font(11, "B")
-        d.cell(125, 5.6, pdf_text(p["exp_title"]))
+        d.cell(125, 5.6, pdf_text(experience_heading(p)))
         d.font(10.5, "", GREY)
         d.cell(0, 5.6, pdf_text(p["exp_when"]), align="R", new_x="LMARGIN", new_y="NEXT")
         d.ln(1)
@@ -2489,7 +2494,10 @@ def profile() -> Dict[str, Any]:
         p[field] = secret(key) or p[field]
     p["email"] = p["email"] or secret("GMAIL_ADDRESS")
     p["postcode"] = secret("HOME_POSTCODE")
-    p.update({k: v for k, v in (ss["data"].get("profile") or {}).items() if v or k not in ("surname", "email", "phone", "school", "postcode")})
+    saved = dict(ss["data"].get("profile") or {})
+    if saved.get("exp_title") == "Classroom support, first school":
+        saved["exp_title"] = "Classroom support"  # The school's name now has its own box
+    p.update({k: v for k, v in saved.items() if v or k not in ("surname", "email", "phone", "school", "postcode")})
     return p
 
 
@@ -3088,9 +3096,10 @@ def page_profile() -> None:
             new["availability"] = st.text_input("When you're free", P["availability"])
             new["travel"] = st.text_input("How you get around", P["travel"])
             new["strengths"] = st.text_area("Strengths (one per line)", P["strengths"], height=140)
-            a, b = st.columns([1.6, 1])
+            a, b, c = st.columns([1.2, 1.5, 1])
             new["exp_title"] = a.text_input("Experience", P["exp_title"])
-            new["exp_when"] = b.text_input("When", P["exp_when"])
+            new["exp_place"] = b.text_input("Where", P["exp_place"])
+            new["exp_when"] = c.text_input("When", P["exp_when"])
             new["exp_points"] = st.text_area("What you did (one per line)", P["exp_points"], height=120)
             new["interests"] = st.text_input("Interests", P["interests"])
             new["referee"] = st.text_input("Reference", P["referee"], placeholder="Only add someone who has agreed. Left off if blank.")
