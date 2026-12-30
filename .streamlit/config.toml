@@ -1,0 +1,11 @@
+# Colours for tables and widgets (the rest of the look is in app.py)
+[theme]
+base = "dark"
+primaryColor = "#FF6A3D"
+backgroundColor = "#0A0E1A"
+secondaryBackgroundColor = "#131A2B"
+textColor = "#E7EAF3"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
